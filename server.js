@@ -23,7 +23,7 @@ app.use((req, res, next) => {
     // Add custom headers here for testing
     res.setHeader('X-Custom-Header', 'TestValue');
     res.setHeader('X-Server-Time', new Date().toISOString());
-    res.setHeader('Access - Control - Allow - Private - Network', true);
+    res.setHeader('Access-Control-Allow-Private-Network', 'true');
 
     console.log(`${req.method} ${req.url}`);
     next();
