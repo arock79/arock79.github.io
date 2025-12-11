@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>CORS Test Page</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                max-width: 800px;
+                margin: 50px auto;
+                padding: 20px;
+                background-color: #f5f5f5;
+            }
+            h1 {
+                color: #333;
+            }
+            .container {
+                background: white;
+                padding: 30px;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            button {
+                background-color: #007bff;
+                color: white;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 4px;
+                cursor: pointer;
+                margin: 10px 5px;
+                font-size: 14px;
+            }
+            button:hover {
+                background-color: #0056b3;
+            }
+            #result {
+                margin-top: 20px;
+                padding: 15px;
+                background-color: #f8f9fa;
+                border-radius: 4px;
+                border-left: 4px solid #007bff;
+                white-space: pre-wrap;
+                font-family: monospace;
+                font-size: 12px;
+            }
+            .success {
+                border-left-color: #28a745 !important;
+            }
+            .error {
+                border-left-color: #dc3545 !important;
+            }
+            input {
+                width: 100%;
+                padding: 8px;
+                margin: 10px 0;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Test image</h1>
+            <img
+                src="https://assets.balluff.com/thumbnails/58294_00_P_00_00_00.png"
+            />
+            <h1>🧪 CORS Testing Page</h1>
+            <p>Use this page to test CORS and HTTP headers with your server.</p>
+
+            <h3>Test Local API</h3>
+            <button onclick="testLocalAPI()">Test /api/test</button>
+
+            <h3>Test External API (for CORS)</h3>
+            <label for="apiUrl">API URL:</label>
+            <input
+                type="text"
+                id="apiUrl"
+                placeholder="https://api.example.com/endpoint"
+                value="http://localhost:3000/api/test"
+            />
+            <button onclick="testExternalAPI()">Send GET Request</button>
+            <button onclick="testExternalAPIWithHeaders()">
+                Send with Custom Headers
+            </button>
+
+            <div id="result"></div>
+        </div>
+
+        <script>
+            function displayResult(data, isError = false) {
+                const resultDiv = document.getElementById('result');
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = isError ? 'error' : 'success';
+            }
+
+            async function testLocalAPI() {
+                try {
+                    const response = await fetch('/api/test');
+                    const data = await response.json();
+
+                    // Get response headers
+                    const headers = {};
+                    response.headers.forEach((value, key) => {
+                        headers[key] = value;
+                    });
+
+                    displayResult({
+                        status: response.status,
+                        statusText: response.statusText,
+                        headers: headers,
+                        body: data,
+                    });
+                } catch (error) {
+                    displayResult({error: error.message}, true);
+                }
+            }
+
+            async function testExternalAPI() {
+                const url = document.getElementById('apiUrl').value;
+                try {
+                    const response = await fetch(url);
+                    const data = await response.json();
+
+                    const headers = {};
+                    response.headers.forEach((value, key) => {
+                        headers[key] = value;
+                    });
+
+                    displayResult({
+                        status: response.status,
+                        statusText: response.statusText,
+                        headers: headers,
+                        body: data,
+                    });
+                } catch (error) {
+                    displayResult(
+                        {
+                            error: error.message,
+                            note: 'CORS error? Check browser console for details.',
+                        },
+                        true,
+                    );
+                }
+            }
+
+            async function testExternalAPIWithHeaders() {
+                const url = document.getElementById('apiUrl').value;
+                try {
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Custom-Header': 'CustomValue',
+                        },
+                    });
+                    const data = await response.json();
+
+                    const headers = {};
+                    response.headers.forEach((value, key) => {
+                        headers[key] = value;
+                    });
+
+                    displayResult({
+                        status: response.status,
+                        statusText: response.statusText,
+                        headers: headers,
+                        body: data,
+                    });
+                } catch (error) {
+                    displayResult(
+                        {
+                            error: error.message,
+                            note: 'CORS error? Check browser console for details.',
+                        },
+                        true,
+                    );
+                }
+            }
+        </script>
+    </body>
+</html>
